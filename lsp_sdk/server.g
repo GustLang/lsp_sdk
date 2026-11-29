@@ -62,6 +62,13 @@ def Server
     initialized: bool = false
     shutdown_requested: bool = false
     exit_code: integer = 0
+    # Idle processing: called in the message loop whenever no message arrives
+    # within `idle_window_ms`. Lets a server defer heavy per-notification work
+    # (a full re-analysis on didChange) to typing pauses so bursts of keystrokes
+    # and the requests interleaved with them (signatureHelp, hover) are not
+    # blocked behind it. Zero or missing handler disables idle processing.
+    idle_task: list[Function()[none]] = []
+    idle_window_ms: integer = 50
 
 end
 
@@ -112,6 +119,28 @@ end
 def Server.set_capabilities(caps: ServerCapabilities) -> none
     """Set the capabilities advertised by the default `initialize` response."""
     capabilities = caps
+end
+
+
+def Server.on_idle(handler: Function()[none], window_ms: integer) -> none
+    """Register `handler` to run whenever the message loop is idle — nothing
+    is queued for dispatch and nothing arrives on stdin within `window_ms` ms.
+
+    Used to defer heavy per-notification work (a full re-analysis on didChange)
+    to typing pauses, so bursts of keystrokes and the requests interleaved with
+    them are not blocked behind it. The handler is called at most once per
+    quiet window and may itself be long-running; the next message read will
+    wait for it to return.
+
+    Arguments:
+        handler: The idle task; receives no arguments and returns nothing.
+        window_ms: Milliseconds of stdin silence that count as idle.
+    """
+    while idle_task.length > 0
+        idle_task.pop()
+    end
+    idle_task.append(handler)
+    idle_window_ms = window_ms
 end
 
 
@@ -173,7 +202,7 @@ def Server.log_message(message_type: integer, message: string) -> none
     """Send a `window/logMessage` notification (goes to the editor's output
     channel). `message_type` uses the `MESSAGE_TYPE_*` constants.
     """
-    _window_notify("window/logMessage", message_type, message)
+    window_notify("window/logMessage", message_type, message)
 end
 
 
@@ -181,7 +210,7 @@ def Server.show_message(message_type: integer, message: string) -> none
     """Send a `window/showMessage` notification (a UI popup/toast).
     `message_type` uses the `MESSAGE_TYPE_*` constants.
     """
-    _window_notify("window/showMessage", message_type, message)
+    window_notify("window/showMessage", message_type, message)
 end
 
 # ── Dispatch ──────────────────────────────────────────────────────────
@@ -192,7 +221,7 @@ def Server.handle_initialize(id: Any, params: Any) -> none
     otherwise reply with the configured (or default) capabilities.
     """
     if "initialize" in req_handlers
-        _run_request("initialize", id, req_handlers["initialize"], params)
+        run_request("initialize", id, req_handlers["initialize"], params)
         return
     end
     cap_opt := capabilities
@@ -215,16 +244,16 @@ def Server.dispatch(method: string, id: Any, params: Any) -> none
     request is answered `request_cancelled` instead of computed and thrown away.
     """
     if id is not none and method in req_handlers
-        _drain_ready()
-        if _take_cancelled(id)
+        drain_ready()
+        if take_cancelled(id)
             respond_error(id, ErrorCodes.request_cancelled, "request cancelled")
             return
         end
-        _run_request(method, id, req_handlers[method], params)
+        run_request(method, id, req_handlers[method], params)
         return
     end
     if method in notif_handlers
-        _run_notification(method, notif_handlers[method], params)
+        run_notification(method, notif_handlers[method], params)
         return
     end
     if id is not none
@@ -243,7 +272,8 @@ def Server.serve() -> none
     raises with `internal_error`, and reading continues either way.
     """
     while true
-        res := _next_message()
+        _maybe_run_idle()
+        res := next_message()
         if res.status == ReadStatus.eof
             break
         end
@@ -263,24 +293,47 @@ def Server.serve() -> none
 end
 
 
+def private Server._maybe_run_idle() -> none
+    """Run the registered idle task once the loop is quiet: nothing already
+    queued for dispatch, and nothing arriving on stdin within `idle_window_ms`.
+    No-op when no idle task is registered. A raise in the task is reported to
+    the editor's output channel rather than ending the loop.
+    """
+    if idle_task.length == 0
+        return
+    end
+    if pending_msgs.length > 0
+        return
+    end
+    if reader.pending(idle_window_ms)
+        return
+    end
+    try
+        idle_task[0]()
+    catch
+        log_message(MESSAGE_TYPE_ERROR, "idle task raised")
+    end
+end
+
+
 def private Server._handle_message(incoming: Any) -> bool
     """Route one well-formed message. Returns true when it ends the session."""
     msg := incoming
     method := message_method(msg)
     id := message_id(msg)
     if method == ""
-        _deliver_response(msg)
+        deliver_response(msg)
         return false
     end
     if method == "exit"
         return true
     end
     if method == CANCEL_REQUEST_METHOD
-        _record_cancel(message_params(msg))
+        record_cancel(message_params(msg))
         return false
     end
     if id is none
-        msg = _coalesce_notification(method, msg)
+        msg = coalesce_notification(method, msg)
     end
     _route(method, id, message_params(msg))
     return false
@@ -339,7 +392,7 @@ def private Server._refuse(id: Any, code: integer, message: string) -> none
 end
 
 
-def private Server._run_request(
+def private Server.run_request(
     method: string,
     id: Any,
     handler: Function(Any)[Any],
@@ -364,7 +417,7 @@ def private Server._run_request(
 end
 
 
-def private Server._run_notification(
+def private Server.run_notification(
     method: string,
     handler: Function(Any)[none],
     params: Any,
@@ -380,12 +433,12 @@ def private Server._run_notification(
 end
 
 
-def private Server._deliver_response(msg: Any) -> none
+def private Server.deliver_response(msg: Any) -> none
     """Hand a client response to the handler registered for its id, if any, and
     forget the correlation. An uncorrelated response is ignored.
     """
     id := message_id(msg)
-    i := _response_index(id)
+    i := response_index(id)
     if i < 0
         return
     end
@@ -400,18 +453,18 @@ def private Server._deliver_response(msg: Any) -> none
 end
 
 
-def private Server._response_index(id: Any) -> integer
+def private Server.response_index(id: Any) -> integer
     """Index of the handler awaiting the response to request `id`, or -1."""
     for i in range(resp_ids.length)
         if _same_id(resp_ids[i], id)
             return i
         end
     end
-    return -1
+    return - 1
 end
 
 
-def private Server._record_cancel(params: Any) -> none
+def private Server.record_cancel(params: Any) -> none
     """Note the request id a `$/cancelRequest` names, so a request still queued
     behind it is answered `request_cancelled` rather than computed.
     """
@@ -422,7 +475,7 @@ def private Server._record_cancel(params: Any) -> none
 end
 
 
-def private Server._take_cancelled(id: Any) -> bool
+def private Server.take_cancelled(id: Any) -> bool
     """True when `id` was cancelled, consuming the record so a later request
     reusing the id is unaffected.
     """
@@ -436,7 +489,7 @@ def private Server._take_cancelled(id: Any) -> bool
 end
 
 
-def private Server._drain_ready() -> none
+def private Server.drain_ready() -> none
     """Read every message already waiting on stdin into `pending_msgs`, lifting
     out the `$/cancelRequest` notifications among them.
 
@@ -458,7 +511,7 @@ def private Server._drain_ready() -> none
             continue
         end
         if message_method(res.msg) == CANCEL_REQUEST_METHOD
-            _record_cancel(message_params(res.msg))
+            record_cancel(message_params(res.msg))
             continue
         end
         pending_msgs.append(res.msg)
@@ -466,7 +519,7 @@ def private Server._drain_ready() -> none
 end
 
 
-def private Server._next_message() -> ReadResult
+def private Server.next_message() -> ReadResult
     """The next message to dispatch: one held back by an earlier drain or
     debounce window, otherwise a fresh read from stdin.
     """
@@ -479,7 +532,7 @@ def private Server._next_message() -> ReadResult
 end
 
 
-def private Server._coalesce_notification(method: string, msg: Any) -> Any
+def private Server.coalesce_notification(method: string, msg: Any) -> Any
     """Supersede `msg` with the newest same-document `method` notification that
     arrives within its debounce window, discarding the ones it replaces.
 
@@ -525,7 +578,7 @@ def private Server._debounce_window(method: string) -> integer
 end
 
 
-def private Server._window_notify(
+def private Server.window_notify(
     method: string,
     message_type: integer,
     message: string,
