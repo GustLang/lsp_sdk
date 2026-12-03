@@ -188,11 +188,7 @@ end
 
 def message_id(msg: Any) -> Any
     """The `id` of `msg` (`none` if absent)."""
-    d := msg as dict[string, Any]
-    if "id" in d  #gust-ignore W0509
-        return d["id"]
-    end
-    return none
+    return (msg as dict[string, Any]).get("id")
 end
 
 
@@ -204,11 +200,7 @@ end
 
 def message_params(msg: Any) -> Any
     """The `params` of `msg` (`none` if absent)."""
-    d := msg as dict[string, Any]
-    if "params" in d  #gust-ignore W0509
-        return d["params"]
-    end
-    return none
+    return (msg as dict[string, Any]).get("params")
 end
 
 
