@@ -3,9 +3,10 @@
 Each type is a plain Gust struct whose field names track the JSON keys, so it
 serializes with `json.encode` / `as dict` through the compiler-synthesized
 `__dict` and parses back with the `dict as Struct` cast — no per-type
-conversion functions. A struct overrides `__dict` only where a JSON key is a
-Gust reserved word (`Range.end_pos` → `end`, `Location.rng`/`TextEdit.rng` →
-`range`) or where an unset optional field must be omitted from the wire form.
+conversion functions. Where a JSON key is a Gust reserved word (`Range.end_pos`
+→ `end`, `Location.rng`/`TextEdit.rng` → `range`) a field carries a
+`json:"..."` tag that renames it, and an optional field that the wire form omits
+when unset carries an `omit_empty` / `omit_zero` / `omit_false` tag option.
 """
 
 # ── Position / Range ──────────────────────────────────────────────────
@@ -34,14 +35,8 @@ def Range
     """
 
     start: Position
-    end_pos: Position
+    end_pos: Position  # gust:tag json:"end"
 
-end
-
-
-def Range.__dict() -> dict[string, Any]
-    """Serialize with `end_pos` under the reserved JSON key `end`."""
-    return {"start": start, "end": end_pos}
 end
 
 # ── Location ──────────────────────────────────────────────────────────
@@ -59,14 +54,8 @@ def Location
     """
 
     uri: string
-    rng: Range
+    rng: Range  # gust:tag json:"range"
 
-end
-
-
-def Location.__dict() -> dict[string, Any]
-    """Serialize with `rng` under the JSON key `range`."""
-    return {"uri": uri, "range": rng}
 end
 
 
@@ -143,15 +132,9 @@ def TextEdit
         newText: The replacement text.
     """
 
-    rng: Range
+    rng: Range  # gust:tag json:"range"
     newText: string
 
-end
-
-
-def TextEdit.__dict() -> dict[string, Any]
-    """Serialize with `rng` under the JSON key `range`."""
-    return {"range": rng, "newText": newText}
 end
 
 # ── Markup / commands ─────────────────────────────────────────────────
@@ -212,59 +195,32 @@ def Diagnostic
     is a string code (`""` omits it). `tags` holds `DIAGNOSTIC_TAG_*` values.
     """
 
-    rng: Range
+    rng: Range  # gust:tag json:"range"
     message: string
-    severity: integer = 0
-    code: string = ""
-    source: string = ""
-    tags: list[integer] = []
-    related: list[DiagnosticRelatedInformation] = []
+    severity: integer = 0  # gust:tag json:"severity, omit_zero"
+    code: string = ""  # gust:tag json:"code, omit_empty"
+    source: string = ""  # gust:tag json:"source, omit_empty"
+    tags: list[integer] = []  # gust:tag json:"tags, omit_empty"
+    related: list[DiagnosticRelatedInformation] = []  # gust:tag json:"relatedInformation, omit_empty"
 
-end
-
-
-def Diagnostic.__dict() -> dict[string, Any]
-    """Serialize, mapping `rng`/`related` to the JSON keys `range`/
-    `relatedInformation` and omitting unset optional fields.
-    """
-    o: dict[string, Any] = {"range": rng, "message": message}
-    if severity != 0
-        o["severity"] = severity
-    end
-    put_str(o, "code", code)
-    put_str(o, "source", source)
-    if tags.length > 0
-        o["tags"] = tags
-    end
-    if related.length > 0
-        o["relatedInformation"] = related
-    end
-    return o
 end
 
 
 def PublishDiagnosticsParams
     """The params of a `textDocument/publishDiagnostics` notification: the set
     of diagnostics currently in effect for `uri` (an empty list clears them).
+
+    Fields:
+        uri: The document the diagnostics apply to.
+        diagnostics: The diagnostics in effect; an empty list clears them.
+        version: The document version these diagnostics were computed against,
+            or `none` to omit it.
     """
 
     uri: string
     diagnostics: list[Diagnostic] = []
-    version: integer = 0
-    has_version: bool = false
+    version: integer | none = none  # gust:tag json:"version, omit_empty"
 
-end
-
-
-def PublishDiagnosticsParams.__dict() -> dict[string, Any]
-    """Serialize `uri`/`diagnostics`, adding `version` only when set. The
-    internal `has_version` flag is not part of the wire form.
-    """
-    o: dict[string, Any] = {"uri": uri, "diagnostics": diagnostics}
-    if has_version
-        o["version"] = version
-    end
-    return o
 end
 
 # ── Completion ────────────────────────────────────────────────────────
@@ -277,42 +233,16 @@ def CompletionItem
     """
 
     label: string
-    kind: integer = 0
-    detail: string = ""
-    documentation: string = ""
-    insertText: string = ""
-    sortText: string = ""
-    filterText: string = ""
-    insertTextFormat: integer = 0
-    deprecated: bool = false
-    preselect: bool = false
+    kind: integer = 0  # gust:tag json:"kind, omit_zero"
+    detail: string = ""  # gust:tag json:"detail, omit_empty"
+    documentation: string = ""  # gust:tag json:"documentation, omit_empty"
+    insertText: string = ""  # gust:tag json:"insertText, omit_empty"
+    sortText: string = ""  # gust:tag json:"sortText, omit_empty"
+    filterText: string = ""  # gust:tag json:"filterText, omit_empty"
+    insertTextFormat: integer = 0  # gust:tag json:"insertTextFormat, omit_zero"
+    deprecated: bool = false  # gust:tag json:"deprecated, omit_false"
+    preselect: bool = false  # gust:tag json:"preselect, omit_false"
 
-end
-
-
-def CompletionItem.__dict() -> dict[string, Any]
-    """Serialize, omitting every unset optional field (an unset `kind`/
-    `insertTextFormat` of 0 is not a valid protocol value).
-    """
-    o: dict[string, Any] = {"label": label}
-    if kind != 0
-        o["kind"] = kind
-    end
-    put_str(o, "detail", detail)
-    put_str(o, "documentation", documentation)
-    put_str(o, "insertText", insertText)
-    put_str(o, "sortText", sortText)
-    put_str(o, "filterText", filterText)
-    if insertTextFormat != 0
-        o["insertTextFormat"] = insertTextFormat
-    end
-    if deprecated
-        o["deprecated"] = true
-    end
-    if preselect
-        o["preselect"] = true
-    end
-    return o
 end
 
 
@@ -335,18 +265,8 @@ def Hover
     """
 
     contents: MarkupContent
-    rng: Range | none = none
+    rng: Range | none = none  # gust:tag json:"range, omit_empty"
 
-end
-
-
-def Hover.__dict() -> dict[string, Any]
-    """Serialize `contents`, adding `range` (from `rng`) only when present."""
-    o: dict[string, Any] = {"contents": contents}
-    if rng is not none
-        o["range"] = rng
-    end
-    return o
 end
 
 # ── Signature help ────────────────────────────────────────────────────

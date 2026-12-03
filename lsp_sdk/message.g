@@ -10,10 +10,13 @@ is an integer or string, `params`/`result` are arbitrary structured values, and
 each is optional in some shapes. A parsed JSON value is already a native `Any`,
 so these round-trip through the `json` package unchanged.
 
-The typed structs below model the three shapes; each `__dict` builds its wire
-object (omitting the members the spec omits). The `make_*` builders are the
-ergonomic way to construct outgoing messages, and the `is_*` / `message_*`
-helpers classify and destructure an incoming one.
+The typed structs below model the three shapes and serialize with the
+compiler-synthesized `__dict`, a `json:"...,omit_empty"` tag dropping each
+optional member the spec omits. `ResponseMessage` keeps a hand-written `__dict`:
+it emits exactly one of `result` or `error`, a mutually-exclusive choice no
+per-field tag expresses. The `make_*` builders are the ergonomic way to
+construct outgoing messages, and the `is_*` / `message_*` helpers classify and
+destructure an incoming one.
 """
 
 
@@ -61,18 +64,8 @@ def RequestMessage
     jsonrpc: string = "2.0"
     id: Any
     method: string
-    params: Any
+    params: Any = none  # gust:tag json:"params, omit_empty"
 
-end
-
-
-def RequestMessage.__dict() -> dict[string, Any]
-    """Serialize to a JSON-RPC request object. `params` is omitted when `none`."""
-    o: dict[string, Any] = {"jsonrpc": jsonrpc, "id": id, "method": method}
-    if params is not none
-        o["params"] = params
-    end
-    return o
 end
 
 
@@ -87,18 +80,8 @@ def NotificationMessage
 
     jsonrpc: string = "2.0"
     method: string
-    params: Any
+    params: Any = none  # gust:tag json:"params, omit_empty"
 
-end
-
-
-def NotificationMessage.__dict() -> dict[string, Any]
-    """Serialize to a JSON-RPC notification object (no `id`)."""
-    o: dict[string, Any] = {"jsonrpc": jsonrpc, "method": method}
-    if params is not none
-        o["params"] = params
-    end
-    return o
 end
 
 
@@ -113,18 +96,8 @@ def ResponseError
 
     code: integer
     message: string
-    data: Any
+    data: Any = none  # gust:tag json:"data, omit_empty"
 
-end
-
-
-def ResponseError.__dict() -> dict[string, Any]
-    """Serialize to a JSON-RPC error object. `data` is omitted when `none`."""
-    o: dict[string, Any] = {"code": code, "message": message}
-    if data is not none
-        o["data"] = data
-    end
-    return o
 end
 
 

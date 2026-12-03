@@ -20,22 +20,9 @@ def CompletionOptions
     and whether the server resolves items lazily.
     """
 
-    trigger_characters: list[string] = []
-    resolve_provider: bool = false
+    trigger_characters: list[string] = []  # gust:tag json:"triggerCharacters, omit_empty"
+    resolve_provider: bool = false  # gust:tag json:"resolveProvider, omit_false"
 
-end
-
-
-def CompletionOptions.__dict() -> dict[string, Any]
-    o: dict[string, Any] = {}
-    if trigger_characters.length > 0
-        o["triggerCharacters"] = trigger_characters
-    end
-
-    if resolve_provider
-        o["resolveProvider"] = true
-    end
-    return o
 end
 
 
@@ -44,23 +31,10 @@ def SignatureHelpOptions
     re-trigger signature help.
     """
 
-    trigger_characters: list[string] = []
-    retrigger_characters: list[string] = []
+    trigger_characters: list[string] = []  # gust:tag json:"triggerCharacters, omit_empty"
+    retrigger_characters: list[string] = []  # gust:tag json:"retriggerCharacters, omit_empty"
 
 end
-
-
-def SignatureHelpOptions.__dict() -> dict[string, Any]
-    o: dict[string, Any] = {}
-    if trigger_characters.length > 0
-        o["triggerCharacters"] = trigger_characters
-    end
-    if retrigger_characters.length > 0
-        o["retriggerCharacters"] = retrigger_characters
-    end
-    return o
-end
-
 # ── Server capabilities ───────────────────────────────────────────────
 
 
@@ -74,57 +48,24 @@ def ServerCapabilities
     modeled here can be merged in by the caller after serialization.
     """
 
-    position_encoding: string = ""
-    text_document_sync: integer = -1
-    hover_provider: bool = false
-    definition_provider: bool = false
-    declaration_provider: bool = false
-    type_definition_provider: bool = false
-    implementation_provider: bool = false
-    references_provider: bool = false
-    document_highlight_provider: bool = false
-    document_symbol_provider: bool = false
-    workspace_symbol_provider: bool = false
-    code_action_provider: bool = false
-    document_formatting_provider: bool = false
-    document_range_formatting_provider: bool = false
-    rename_provider: bool = false
-    completion: CompletionOptions | none = none
-    signature_help: SignatureHelpOptions | none = none
+    position_encoding: string = ""  # gust:tag json:"positionEncoding, omit_empty"
+    text_document_sync: integer = -1  # gust:tag json:"positionEncoding, omit_negative"
+    hover_provider: bool = false  # gust:tag json:"hoverProvider, omit_false"
+    definition_provider: bool = false  # gust:tag json:"definitionProvider, omit_false"
+    declaration_provider: bool = false  # gust:tag json:"declarationProvider, omit_false"
+    type_definition_provider: bool = false  # gust:tag json:"typeDefinitionProvider, omit_false"
+    implementation_provider: bool = false  # gust:tag json:"implementationProvider, omit_false"
+    references_provider: bool = false  # gust:tag json:"referencesProvider, omit_false"
+    document_highlight_provider: bool = false  # gust:tag json:"documentHighlightProvider, omit_false"
+    document_symbol_provider: bool = false  # gust:tag json:"documentSymbolProvider, omit_false"
+    workspace_symbol_provider: bool = false  # gust:tag json:"workspaceSymbolProvider, omit_false"
+    code_action_provider: bool = false  # gust:tag json:"codeActionProvider, omit_false"
+    document_formatting_provider: bool = false  # gust:tag json:"documentFormattingProvider, omit_false"
+    document_range_formatting_provider: bool = false  # gust:tag json:"documentRangeFormattingProvider, omit_false"
+    rename_provider: bool = false  # gust:tag json:"renameProvider, omit_false"
+    completion: CompletionOptions | none = none  # gust:tag json:"completionProvider, omit_empty"
+    signature_help: SignatureHelpOptions | none = none  # gust:tag json:"signatureHelpProvider, omit_empty"
 
-end
-
-
-def ServerCapabilities.__dict() -> dict[string, Any]
-    o: dict[string, Any] = {}
-    put_str(o, "positionEncoding", position_encoding)
-    if text_document_sync >= 0
-        o["textDocumentSync"] = text_document_sync
-    end
-    _put_provider(o, "hoverProvider", hover_provider)
-    _put_provider(o, "definitionProvider", definition_provider)
-    _put_provider(o, "declarationProvider", declaration_provider)
-    _put_provider(o, "typeDefinitionProvider", type_definition_provider)
-    _put_provider(o, "implementationProvider", implementation_provider)
-    _put_provider(o, "referencesProvider", references_provider)
-    _put_provider(o, "documentHighlightProvider", document_highlight_provider)
-    _put_provider(o, "documentSymbolProvider", document_symbol_provider)
-    _put_provider(o, "workspaceSymbolProvider", workspace_symbol_provider)
-    _put_provider(o, "codeActionProvider", code_action_provider)
-    _put_provider(o, "documentFormattingProvider", document_formatting_provider)
-    _put_provider(
-        o,
-        "documentRangeFormattingProvider",
-        document_range_formatting_provider,
-    )
-    _put_provider(o, "renameProvider", rename_provider)
-    if completion is not none
-        o["completionProvider"] = completion
-    end
-    if signature_help is not none
-        o["signatureHelpProvider"] = signature_help
-    end
-    return o
 end
 
 
@@ -142,15 +83,8 @@ def ServerInfo
     """The server's self-description, returned in `InitializeResult`."""
 
     name: string
-    version: string = ""
+    version: string = ""  # gust:tag json:"version, omit_empty"
 
-end
-
-
-def ServerInfo.__dict() -> dict[string, Any]
-    o: dict[string, Any] = {"name": name}
-    put_str(o, "version", version)
-    return o
 end
 
 
@@ -160,17 +94,8 @@ def InitializeResult
     """
 
     capabilities: ServerCapabilities
-    server_info: ServerInfo | none = none
+    server_info: ServerInfo | none = none  # gust:tag json:"serverInfo, omit_empty"
 
-end
-
-
-def InitializeResult.__dict() -> dict[string, Any]
-    o: dict[string, Any] = {"capabilities": capabilities}
-    if server_info is not none
-        o["serverInfo"] = server_info
-    end
-    return o
 end
 
 
@@ -251,12 +176,4 @@ def initialize_params_from_json(v: Any) -> InitializeParams
         capabilities: caps,
         initialization_options: init_opts,
     )
-end
-
-
-def private _put_provider(o: dict[string, Any], key: string, enabled: bool) -> none
-    """Advertise a boolean provider `key` only when `enabled`."""
-    if enabled
-        o[key] = true
-    end
 end

@@ -15,7 +15,6 @@ stdio. Import it with `use lsp`. The package is organized as:
                        column conversion a byte-indexed server needs at its
                        protocol boundary
   * `server.g`       — the `Server` dispatch loop and handler registration
-  * `json_build.g`   — the shared `put_str` "omit-when-empty" object helper
 
 Handlers receive and return native JSON values (`Any`): a parsed object is a
 `dict[string, Any]`, an array a `list[Any]`, with primitives and `none` as
