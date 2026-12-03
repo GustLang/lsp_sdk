@@ -35,12 +35,10 @@ STDIN_CHUNK_BYTES: constant[integer] = 65536
 
 # Byte value of the line feed ending a header field.
 
-
 LF_BYTE: constant[integer] = 10
 
 # The `Content-Length` field name, lowercased once for the case-insensitive
 # comparison a header match needs.
-
 
 CONTENT_LENGTH_LOWER: constant[string] = "content-length"
 
@@ -190,7 +188,7 @@ def private MessageReader._read_header_line() -> tuple[string, bool]
     while true
         i := pos
         while i < buf.length and buf.byte_at(i) != LF_BYTE
-            i = i + 1
+            i += 1
         end
         if i < buf.length
             line := buf.substring(pos, i)
@@ -221,8 +219,8 @@ def private MessageReader._read_exact(n: integer) -> string
     if buffered > 0
         take := buffered if buffered < remaining else remaining
         parts.append(buf.substring(pos, pos + take))
-        pos = pos + take
-        remaining = remaining - take
+        pos += take
+        remaining -= take
         _compact()
     end
     while remaining > 0 and not at_eof
@@ -232,7 +230,7 @@ def private MessageReader._read_exact(n: integer) -> string
             break
         end
         parts.append(chunk as string)
-        remaining = remaining - count
+        remaining -= count
     end
     return "".join(parts)
 end

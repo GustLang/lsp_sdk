@@ -130,50 +130,34 @@ def initialize_params_from_json(v: Any) -> InitializeParams
     """
     obj := v as dict[string, Any]
     process_id := 0
-    if "processId" in obj
-        pid := obj["processId"]
-        if pid is integer
-            process_id = pid
-        end
+    pid := obj.get("processId")
+    if pid is integer
+        process_id = pid
     end
     root_uri := ""
-    if "rootUri" in obj
-        root := obj["rootUri"]
-        if root is string
-            root_uri = root
-        end
+    root := obj.get("rootUri")
+    if root is string
+        root_uri = root
     end
     client_name := ""
     client_version := ""
     if "clientInfo" in obj
         info := obj["clientInfo"] as dict[string, Any]
-        if "name" in info
-            name_v := info["name"]
-            if name_v is string
-                client_name = name_v
-            end
+        name_v := info.get("name")
+        if name_v is string
+            client_name = name_v
         end
-        if "version" in info
-            ver_v := info["version"]
-            if ver_v is string
-                client_version = ver_v
-            end
+        ver_v := info.get("version")
+        if ver_v is string
+            client_version = ver_v
         end
-    end
-    caps: Any = none
-    if "capabilities" in obj
-        caps = obj["capabilities"]
-    end
-    init_opts: Any = none
-    if "initializationOptions" in obj
-        init_opts = obj["initializationOptions"]
     end
     return InitializeParams(
         process_id: process_id,
         root_uri: root_uri,
         client_name: client_name,
         client_version: client_version,
-        capabilities: caps,
-        initialization_options: init_opts,
+        capabilities: obj.get("capabilities"),
+        initialization_options: obj.get("initializationOptions"),
     )
 end

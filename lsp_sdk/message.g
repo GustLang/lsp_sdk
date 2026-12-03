@@ -175,12 +175,9 @@ end
 
 def message_method(msg: Any) -> string
     """The `method` of `msg`, or "" if absent (i.e. `msg` is a response)."""
-    d := msg as dict[string, Any]
-    if "method" in d
-        m := d["method"]
-        if m is string
-            return m
-        end
+    m := (msg as dict[string, Any]).get("method")
+    if m is string
+        return m
     end
     return ""
 end

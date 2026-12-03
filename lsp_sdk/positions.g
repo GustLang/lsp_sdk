@@ -23,12 +23,9 @@ case.
 
 ASCII_MAX: constant[integer] = 0x80
 
-
 CONT_MIN: constant[integer] = 0xC0
 
-
 THREE_MIN: constant[integer] = 0xE0
-
 
 FOUR_MIN: constant[integer] = 0xF0
 
@@ -79,7 +76,7 @@ def is_ascii_only(line: string) -> bool
         if line.byte_at(i) >= ASCII_MAX
             return false
         end
-        i = i + 1
+        i += 1
     end
     return true
 end
@@ -102,8 +99,8 @@ def byte_to_utf16_column(line: string, byte_column: integer) -> integer
     i := 0
     while i < limit
         lead := line.byte_at(i)
-        units = units + _utf16_units(lead)
-        i = i + _utf8_sequence_length(lead)
+        units += _utf16_units(lead)
+        i += _utf8_sequence_length(lead)
     end
     return units
 end
@@ -127,8 +124,8 @@ def utf16_to_byte_column(line: string, utf16_column: integer) -> integer
     i := 0
     while i < line.length and units < utf16_column
         lead := line.byte_at(i)
-        units = units + _utf16_units(lead)
-        i = i + _utf8_sequence_length(lead)
+        units += _utf16_units(lead)
+        i += _utf8_sequence_length(lead)
     end
     return i if i < line.length else line.length
 end
