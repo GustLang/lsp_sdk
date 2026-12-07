@@ -49,7 +49,7 @@ def ServerCapabilities
     """
 
     position_encoding: string = ""  # gust:tag json:"positionEncoding, omit_empty"
-    text_document_sync: integer = -1  # gust:tag json:"positionEncoding, omit_negative"
+    text_document_sync: i32 = -1  # gust:tag json:"positionEncoding, omit_negative"
     hover_provider: bool = false  # gust:tag json:"hoverProvider, omit_false"
     definition_provider: bool = false  # gust:tag json:"definitionProvider, omit_false"
     declaration_provider: bool = false  # gust:tag json:"declarationProvider, omit_false"

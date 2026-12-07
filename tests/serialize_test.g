@@ -136,7 +136,8 @@ def publish_diagnostics_omits_absent_version(t: testing.T) -> none
     testing.assert_false("version" in bare, "a none version is omitted")
     testing.assert_false("has_version" in bare, "there is no internal flag on the wire")
 
-    versioned := PublishDiagnosticsParams(uri: "file:///a", version: 7) as dict[string, Any]
+    v7: i32 = 7
+    versioned := PublishDiagnosticsParams(uri: "file:///a", version: v7) as dict[string, Any]
     testing.assert_true("version" in versioned, "a set version is kept")
 end
 

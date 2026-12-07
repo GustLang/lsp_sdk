@@ -21,9 +21,9 @@ destructure an incoming one.
 
 
 enum ErrorCodes: integer
-    """JSON-RPC 2.0 and LSP base-protocol error codes. Integer-backed, so a
-    member passes directly where an `integer` code is expected (e.g.
-    `make_error_response(id, ErrorCodes.method_not_found, ...)`) with no cast.
+    """JSON-RPC 2.0 and LSP base-protocol error codes. Integer-backed; a
+    member coerces into the `i32` code slots on `ResponseError` /
+    `make_error_response` without an explicit cast.
     """
 
     # Defined by JSON-RPC 2.0.
@@ -94,7 +94,7 @@ def ResponseError
         data: Optional structured detail, or `none` to omit.
     """
 
-    code: integer
+    code: i32
     message: string
     data: Any = none  # gust:tag json:"data, omit_empty"
 
@@ -159,7 +159,7 @@ end
 
 def make_error_response(
     id: Any,
-    code: integer,
+    code: i32,
     message: string,
     data: Any,
 ) -> dict[string, Any]

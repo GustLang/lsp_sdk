@@ -61,7 +61,7 @@ def Server
     cancelled_ids: list[Any] = []
     initialized: bool = false
     shutdown_requested: bool = false
-    exit_code: integer = 0
+    exit_code: i32 = 0
     # Idle processing: called in the message loop whenever no message arrives
     # within `idle_window_ms`. Lets a server defer heavy per-notification work
     # (a full re-analysis on didChange) to typing pauses so bursts of keystrokes
@@ -172,7 +172,7 @@ def Server.respond(id: Any, result: Any) -> none
 end
 
 
-def Server.respond_error(id: Any, code: integer, message: string) -> none
+def Server.respond_error(id: Any, code: i32, message: string) -> none
     """Send an error response with `code`/`message` for request `id`."""
     write_message(make_error_response(id, code, message, none))
 end
@@ -198,7 +198,7 @@ def Server.publish_diagnostics(params: PublishDiagnosticsParams) -> none
 end
 
 
-def Server.log_message(message_type: integer, message: string) -> none
+def Server.log_message(message_type: i32, message: string) -> none
     """Send a `window/logMessage` notification (goes to the editor's output
     channel). `message_type` uses the `MESSAGE_TYPE_*` constants.
     """
@@ -206,7 +206,7 @@ def Server.log_message(message_type: integer, message: string) -> none
 end
 
 
-def Server.show_message(message_type: integer, message: string) -> none
+def Server.show_message(message_type: i32, message: string) -> none
     """Send a `window/showMessage` notification (a UI popup/toast).
     `message_type` uses the `MESSAGE_TYPE_*` constants.
     """
@@ -382,7 +382,7 @@ def private Server._handle_handshake(id: Any, params: Any) -> none
 end
 
 
-def private Server._refuse(id: Any, code: integer, message: string) -> none
+def private Server._refuse(id: Any, code: i32, message: string) -> none
     """Refuse a request the lifecycle does not allow right now. A notification
     (no id) is dropped instead, since the spec forbids answering one.
     """
@@ -580,7 +580,7 @@ end
 
 def private Server.window_notify(
     method: string,
-    message_type: integer,
+    message_type: i32,
     message: string,
 ) -> none
     """Send a `window/*` notification carrying a `{type, message}` params object."""

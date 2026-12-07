@@ -18,8 +18,8 @@ def Position
     (UTF-16 code units by default).
     """
 
-    line: integer
-    character: integer
+    line: i32
+    character: i32
 
 end
 
@@ -61,10 +61,10 @@ end
 
 def make_location(
     uri: string,
-    start_line: integer,
-    start_char: integer,
-    end_line: integer,
-    end_char: integer,
+    start_line: i32,
+    start_char: i32,
+    end_line: i32,
+    end_char: i32,
 ) -> Location
     """Convenience constructor for a Location from raw line/character offsets."""
     r := Range(
@@ -91,7 +91,7 @@ def VersionedTextDocumentIdentifier
     """
 
     uri: string
-    version: integer
+    version: i32
 
 end
 
@@ -101,7 +101,7 @@ def TextDocumentItem
 
     uri: string
     languageId: string
-    version: integer
+    version: i32
     text: string
 
 end
@@ -197,10 +197,10 @@ def Diagnostic
 
     rng: Range  # gust:tag json:"range"
     message: string
-    severity: integer = 0  # gust:tag json:"severity, omit_zero"
+    severity: i32 = 0  # gust:tag json:"severity, omit_zero"
     code: string = ""  # gust:tag json:"code, omit_empty"
     source: string = ""  # gust:tag json:"source, omit_empty"
-    tags: list[integer] = []  # gust:tag json:"tags, omit_empty"
+    tags: list[i32] = []  # gust:tag json:"tags, omit_empty"
     related: list[DiagnosticRelatedInformation] = []  # gust:tag json:"relatedInformation, omit_empty"
 
 end
@@ -219,7 +219,7 @@ def PublishDiagnosticsParams
 
     uri: string
     diagnostics: list[Diagnostic] = []
-    version: integer | none = none  # gust:tag json:"version, omit_empty"
+    version: i32 | none = none  # gust:tag json:"version, omit_empty"
 
 end
 
@@ -233,13 +233,13 @@ def CompletionItem
     """
 
     label: string
-    kind: integer = 0  # gust:tag json:"kind, omit_zero"
+    kind: i32 = 0  # gust:tag json:"kind, omit_zero"
     detail: string = ""  # gust:tag json:"detail, omit_empty"
     documentation: string = ""  # gust:tag json:"documentation, omit_empty"
     insertText: string = ""  # gust:tag json:"insertText, omit_empty"
     sortText: string = ""  # gust:tag json:"sortText, omit_empty"
     filterText: string = ""  # gust:tag json:"filterText, omit_empty"
-    insertTextFormat: integer = 0  # gust:tag json:"insertTextFormat, omit_zero"
+    insertTextFormat: i32 = 0  # gust:tag json:"insertTextFormat, omit_zero"
     deprecated: bool = false  # gust:tag json:"deprecated, omit_false"
     preselect: bool = false  # gust:tag json:"preselect, omit_false"
 
@@ -299,7 +299,7 @@ def SignatureHelp
     """
 
     signatures: list[SignatureInformation] = []
-    activeSignature: integer = 0
-    activeParameter: integer = 0
+    activeSignature: i32 = 0
+    activeParameter: i32 = 0
 
 end

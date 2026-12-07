@@ -21,13 +21,13 @@ case.
 # units (a surrogate pair).
 
 
-ASCII_MAX: constant[integer] = 0x80
+ASCII_MAX: constant[i32] = 0x80
 
-CONT_MIN: constant[integer] = 0xC0
+CONT_MIN: constant[i32] = 0xC0
 
-THREE_MIN: constant[integer] = 0xE0
+THREE_MIN: constant[i32] = 0xE0
 
-FOUR_MIN: constant[integer] = 0xF0
+FOUR_MIN: constant[i32] = 0xF0
 
 
 def negotiate_position_encoding(client_capabilities: Any) -> string
@@ -82,7 +82,7 @@ def is_ascii_only(line: string) -> bool
 end
 
 
-def byte_to_utf16_column(line: string, byte_column: integer) -> integer
+def byte_to_utf16_column(line: string, byte_column: i32) -> i32
     """`byte_column` — a byte offset into `line` — as a count of UTF-16 code
     units, which is what a `Position.character` carries under the default
     encoding.
@@ -91,12 +91,12 @@ def byte_to_utf16_column(line: string, byte_column: integer) -> integer
         line: The line the column indexes.
         byte_column: Byte offset into `line`; clamped to its length.
     """
-    limit := byte_column if byte_column < line.length else line.length
+    limit: i32 = byte_column if byte_column < line.length else line.length
     if limit <= 0
         return 0
     end
-    units := 0
-    i := 0
+    units: i32 = 0
+    i: i32 = 0
     while i < limit
         lead := line.byte_at(i)
         units += _utf16_units(lead)
@@ -106,7 +106,7 @@ def byte_to_utf16_column(line: string, byte_column: integer) -> integer
 end
 
 
-def utf16_to_byte_column(line: string, utf16_column: integer) -> integer
+def utf16_to_byte_column(line: string, utf16_column: i32) -> i32
     """A `Position.character` measured in UTF-16 code units, as a byte offset
     into `line`.
 
@@ -120,8 +120,8 @@ def utf16_to_byte_column(line: string, utf16_column: integer) -> integer
     if utf16_column <= 0
         return 0
     end
-    units := 0
-    i := 0
+    units: i32 = 0
+    i: i32 = 0
     while i < line.length and units < utf16_column
         lead := line.byte_at(i)
         units += _utf16_units(lead)
@@ -131,7 +131,7 @@ def utf16_to_byte_column(line: string, utf16_column: integer) -> integer
 end
 
 
-def private _utf8_sequence_length(lead: integer) -> integer
+def private _utf8_sequence_length(lead: i32) -> i32
     """How many bytes the UTF-8 character introduced by `lead` occupies. A
     stray continuation byte counts as one so a malformed line still advances.
     """
@@ -145,7 +145,7 @@ def private _utf8_sequence_length(lead: integer) -> integer
 end
 
 
-def private _utf16_units(lead: integer) -> integer
+def private _utf16_units(lead: i32) -> i32
     """How many UTF-16 code units the character introduced by `lead` encodes
     to: two for the astral plane (a surrogate pair), one otherwise.
     """
