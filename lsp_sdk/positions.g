@@ -55,10 +55,8 @@ def negotiate_position_encoding(client_capabilities: Any) -> string
         return ENCODING_UTF16
     end
     offered := general["positionEncodings"] as list[Any]
-    for entry in offered
-        if entry is string and (entry as string) == ENCODING_UTF8
-            return ENCODING_UTF8
-        end
+    for entry in offered if entry is string and (entry as string) == ENCODING_UTF8
+        return ENCODING_UTF8
     end
     return ENCODING_UTF16
 end

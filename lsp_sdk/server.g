@@ -455,12 +455,10 @@ end
 
 def private Server.response_index(id: Any) -> integer
     """Index of the handler awaiting the response to request `id`, or -1."""
-    for i in range(resp_ids.length)
-        if _same_id(resp_ids[i], id)
-            return i
-        end
+    for i in range(resp_ids.length) if _same_id(resp_ids[i], id)
+        return i
     end
-    return - 1
+    return -1
 end
 
 
@@ -479,11 +477,9 @@ def private Server.take_cancelled(id: Any) -> bool
     """True when `id` was cancelled, consuming the record so a later request
     reusing the id is unaffected.
     """
-    for i in range(cancelled_ids.length)
-        if _same_id(cancelled_ids[i], id)
-            cancelled_ids.delete(i)
-            return true
-        end
+    for i in range(cancelled_ids.length) if _same_id(cancelled_ids[i], id)
+        cancelled_ids.delete(i)
+        return true
     end
     return false
 end
