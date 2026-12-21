@@ -15,7 +15,7 @@ a native `Any` for anything not modeled here.
 # ── Provider option structs ───────────────────────────────────────────
 
 
-def CompletionOptions
+struct CompletionOptions
     """`completionProvider` options: the characters that trigger completion
     and whether the server resolves items lazily.
     """
@@ -26,7 +26,7 @@ def CompletionOptions
 end
 
 
-def SignatureHelpOptions
+struct SignatureHelpOptions
     """`signatureHelpProvider` options: the characters that trigger and
     re-trigger signature help.
     """
@@ -38,7 +38,7 @@ end
 # ── Server capabilities ───────────────────────────────────────────────
 
 
-def ServerCapabilities
+struct ServerCapabilities
     """The subset of `ServerCapabilities` the SDK models directly.
 
     `text_document_sync` uses the `SYNC_*` constants, or -1 to omit.
@@ -79,7 +79,7 @@ end
 # ── Initialize handshake ──────────────────────────────────────────────
 
 
-def ServerInfo
+struct ServerInfo
     """The server's self-description, returned in `InitializeResult`."""
 
     name: string
@@ -88,7 +88,7 @@ def ServerInfo
 end
 
 
-def InitializeResult
+struct InitializeResult
     """The `initialize` response: the negotiated capabilities and optional
     server info.
     """
@@ -99,7 +99,7 @@ def InitializeResult
 end
 
 
-def InitializeParams
+struct InitializeParams
     """The fields of `initialize` params a server commonly needs. The full raw
     client capabilities and initialization options are kept as native `Any` for
     anything not surfaced as a typed field.

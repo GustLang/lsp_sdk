@@ -26,11 +26,9 @@ TWO_BYTE_LINE: constant[string] = "café ok"
 
 # A grinning face is four bytes and a surrogate pair: two UTF-16 code units.
 
-
 FOUR_BYTE_LINE: constant[string] = "x 😀 y"
 
 # A euro sign is three bytes and one UTF-16 code unit.
-
 
 THREE_BYTE_LINE: constant[string] = "€10"
 
@@ -92,7 +90,11 @@ end
 @test
 def two_byte_characters_shift_the_column(t: testing.T) -> none
     # "café ok": bytes c-a-f-é(2)-space-o-k; the space is byte 5, unit 4.
-    testing.assert_int(byte_to_utf16_column(TWO_BYTE_LINE, 5), 4, "column after the accent")
+    testing.assert_int(
+        byte_to_utf16_column(TWO_BYTE_LINE, 5),
+        4,
+        "column after the accent",
+    )
     testing.assert_int(utf16_to_byte_column(TWO_BYTE_LINE, 4), 5, "and back")
 end
 
@@ -107,7 +109,11 @@ end
 @test
 def astral_characters_cost_two_units(t: testing.T) -> none
     # "x 😀 y": the emoji occupies bytes 2..5 and units 2..3.
-    testing.assert_int(byte_to_utf16_column(FOUR_BYTE_LINE, 6), 4, "column after the emoji")
+    testing.assert_int(
+        byte_to_utf16_column(FOUR_BYTE_LINE, 6),
+        4,
+        "column after the emoji",
+    )
     testing.assert_int(utf16_to_byte_column(FOUR_BYTE_LINE, 4), 6, "and back")
 end
 

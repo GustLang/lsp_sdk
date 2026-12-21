@@ -21,7 +21,7 @@ stream — decides when the server stops.
 """
 
 
-def Server
+struct Server
     """An LSP server: a registry of method handlers plus the lifecycle state
     the `serve()` loop maintains.
 

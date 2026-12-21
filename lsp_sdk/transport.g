@@ -60,7 +60,7 @@ enum ReadStatus: integer
 end
 
 
-def ReadResult
+struct ReadResult
     """The outcome of one read attempt.
 
     Fields:
@@ -93,7 +93,7 @@ def write_message(msg: Any) -> none
 end
 
 
-def MessageReader
+struct MessageReader
     """Buffered reader framing base-protocol messages from standard input.
 
     Fields:

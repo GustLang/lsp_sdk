@@ -13,7 +13,6 @@ use (
     CONTENT_LENGTH_HEADER,
     HEADER_SEPARATOR,
     MessageReader,
-    ReadStatus,
     encode_message,
     message_method,
 ) from lsp_sdk
@@ -90,7 +89,10 @@ end
 def read_reports_a_missing_content_length(t: testing.T) -> none
     r := seeded("Content-Type: text/plain\r\n\r\n{\"method\":\"ping\"}")
     res := r.read()
-    testing.assert_true(res.status == ReadStatus.malformed, "no Content-Length is malformed")
+    testing.assert_true(
+        res.status == ReadStatus.malformed,
+        "no Content-Length is malformed",
+    )
     testing.assert_contains(res.detail, "Content-Length", "detail names the header")
 end
 
@@ -105,14 +107,20 @@ end
 @test
 def read_reports_an_unparseable_content_length(t: testing.T) -> none
     res := seeded("Content-Length: abc\r\n\r\n{}").read()
-    testing.assert_true(res.status == ReadStatus.malformed, "non-numeric length is malformed")
+    testing.assert_true(
+        res.status == ReadStatus.malformed,
+        "non-numeric length is malformed",
+    )
 end
 
 
 @test
 def read_reports_a_truncated_header_block(t: testing.T) -> none
     res := seeded("Content-Length: 17").read()
-    testing.assert_true(res.status == ReadStatus.malformed, "unterminated header is malformed")
+    testing.assert_true(
+        res.status == ReadStatus.malformed,
+        "unterminated header is malformed",
+    )
     testing.assert_contains(res.detail, "header", "detail names the header block")
 end
 
@@ -152,14 +160,20 @@ def read_walks_consecutive_frames_then_ends(t: testing.T) -> none
     second := r.read()
     testing.assert_str(message_method(first.msg), "a", "first frame")
     testing.assert_str(message_method(second.msg), "b", "second frame")
-    testing.assert_true(r.read().status == ReadStatus.eof, "stream ends after both frames")
+    testing.assert_true(
+        r.read().status == ReadStatus.eof,
+        "stream ends after both frames",
+    )
 end
 
 
 @test
 def read_survives_a_bad_frame_and_reads_the_next(t: testing.T) -> none
     r := seeded("Content-Length: 9\r\n\r\n{not json" + framed("{\"method\":\"after\"}"))
-    testing.assert_true(r.read().status == ReadStatus.malformed, "first frame is rejected")
+    testing.assert_true(
+        r.read().status == ReadStatus.malformed,
+        "first frame is rejected",
+    )
     good := r.read()
     testing.assert_true(good.status == ReadStatus.ok, "the next frame still parses")
     testing.assert_str(message_method(good.msg), "after", "method of the recovered frame")

@@ -50,7 +50,7 @@ end
 # ── Typed message models ──────────────────────────────────────────────
 
 
-def RequestMessage
+struct RequestMessage
     """A request between client and server. Every processed request must be
     answered with a `ResponseMessage` carrying the same `id`.
 
@@ -69,7 +69,7 @@ def RequestMessage
 end
 
 
-def NotificationMessage
+struct NotificationMessage
     """A notification — a fire-and-forget event that must not be answered.
 
     Fields:
@@ -85,7 +85,7 @@ def NotificationMessage
 end
 
 
-def ResponseError
+struct ResponseError
     """The error member of a failed response.
 
     Fields:
@@ -101,7 +101,7 @@ def ResponseError
 end
 
 
-def ResponseMessage
+struct ResponseMessage
     """A response to a request. Carries exactly one of `result` or
     `resp_error`; `result` may be `none` (JSON null) on a successful request
     that produces no value.

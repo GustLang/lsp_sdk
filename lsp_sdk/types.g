@@ -12,7 +12,7 @@ when unset carries an `omit_empty` / `omit_zero` / `omit_false` tag option.
 # ── Position / Range ──────────────────────────────────────────────────
 
 
-def Position
+struct Position
     """A zero-based `(line, character)` position in a text document. The
     character offset is interpreted per the negotiated position encoding
     (UTF-16 code units by default).
@@ -24,7 +24,7 @@ def Position
 end
 
 
-def Range
+struct Range
     """A half-open range `[start, end)` in a text document.
 
     Fields:
@@ -42,7 +42,7 @@ end
 # ── Location ──────────────────────────────────────────────────────────
 
 
-def Location
+struct Location
     """A range within a document, identified by URI — the shape returned by
     go-to-definition, references, and workspace symbol requests.
 
@@ -77,7 +77,7 @@ end
 # ── Text document identifiers ─────────────────────────────────────────
 
 
-def TextDocumentIdentifier
+struct TextDocumentIdentifier
     """Identifies a text document by its URI."""
 
     uri: string
@@ -85,7 +85,7 @@ def TextDocumentIdentifier
 end
 
 
-def VersionedTextDocumentIdentifier
+struct VersionedTextDocumentIdentifier
     """A `TextDocumentIdentifier` carrying the document version the client
     believes is current — sent with every `didChange`.
     """
@@ -96,7 +96,7 @@ def VersionedTextDocumentIdentifier
 end
 
 
-def TextDocumentItem
+struct TextDocumentItem
     """A text document opened on the client, delivered by `didOpen`."""
 
     uri: string
@@ -107,7 +107,7 @@ def TextDocumentItem
 end
 
 
-def TextDocumentPositionParams
+struct TextDocumentPositionParams
     """The common shape of position-based requests (hover, definition,
     completion, signature help): a document identifier plus a cursor Position.
     Nests exactly like the JSON, so `params as TextDocumentPositionParams`
@@ -122,7 +122,7 @@ end
 # ── Edits ─────────────────────────────────────────────────────────────
 
 
-def TextEdit
+struct TextEdit
     """A single edit: replace the text in `range` with `newText` (an
     insertion is an empty range, a deletion an empty `newText`).
 
@@ -140,7 +140,7 @@ end
 # ── Markup / commands ─────────────────────────────────────────────────
 
 
-def MarkupContent
+struct MarkupContent
     """Human-readable content that renders as plain text or Markdown, per
     `kind` (`MARKUP_PLAINTEXT` / `MARKUP_MARKDOWN`).
     """
@@ -163,7 +163,7 @@ def plaintext(value: string) -> MarkupContent
 end
 
 
-def Command
+struct Command
     """A command the client can run — a title plus a registered command id and
     its arguments.
     """
@@ -177,7 +177,7 @@ end
 # ── Diagnostics ───────────────────────────────────────────────────────
 
 
-def DiagnosticRelatedInformation
+struct DiagnosticRelatedInformation
     """A related message and source location attached to a diagnostic (e.g.
     "originally declared here").
     """
@@ -188,7 +188,7 @@ def DiagnosticRelatedInformation
 end
 
 
-def Diagnostic
+struct Diagnostic
     """A problem detected in a document, surfaced in the editor.
 
     `severity` uses the `SEVERITY_*` constants (0 = unset → omitted). `code`
@@ -206,7 +206,7 @@ def Diagnostic
 end
 
 
-def PublishDiagnosticsParams
+struct PublishDiagnosticsParams
     """The params of a `textDocument/publishDiagnostics` notification: the set
     of diagnostics currently in effect for `uri` (an empty list clears them).
 
@@ -226,7 +226,7 @@ end
 # ── Completion ────────────────────────────────────────────────────────
 
 
-def CompletionItem
+struct CompletionItem
     """One entry in a completion response. `kind` uses `COMPLETION_KIND_*`
     (0 = unset), `insertTextFormat` uses `INSERT_FORMAT_*`. Unset optional
     fields are omitted.
@@ -246,7 +246,7 @@ def CompletionItem
 end
 
 
-def CompletionList
+struct CompletionList
     """A set of completion items with an `isIncomplete` flag that, when true,
     tells the client to re-query as the user keeps typing.
     """
@@ -259,7 +259,7 @@ end
 # ── Hover ─────────────────────────────────────────────────────────────
 
 
-def Hover
+struct Hover
     """The result of a hover request: `contents` to render, and an optional
     `range` the hover applies to (`none` to omit).
     """
@@ -272,7 +272,7 @@ end
 # ── Signature help ────────────────────────────────────────────────────
 
 
-def ParameterInformation
+struct ParameterInformation
     """One parameter of a signature, with an optional documentation string."""
 
     label: string
@@ -281,7 +281,7 @@ def ParameterInformation
 end
 
 
-def SignatureInformation
+struct SignatureInformation
     """One callable signature: its label, optional documentation, and the list
     of its parameters.
     """
@@ -293,7 +293,7 @@ def SignatureInformation
 end
 
 
-def SignatureHelp
+struct SignatureHelp
     """The result of a signature-help request: the candidate signatures and
     which signature / parameter is currently active.
     """

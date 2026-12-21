@@ -86,7 +86,10 @@ def diagnostic_keeps_set_optional_fields(t: testing.T) -> none
     testing.assert_true("code" in d, "a set code is kept")
     testing.assert_true("source" in d, "a set source is kept")
     testing.assert_true("tags" in d, "a non-empty tags list is kept")
-    testing.assert_true("relatedInformation" not in d, "related is renamed, not 'related'")
+    testing.assert_true(
+        "relatedInformation" not in d,
+        "related is renamed, not 'related'",
+    )
 end
 
 
@@ -122,7 +125,10 @@ def hover_renames_and_omits_range(t: testing.T) -> none
     testing.assert_true("contents" in bare, "contents is present")
     testing.assert_false("range" in bare, "a none range is omitted")
 
-    with_range := Hover(contents: markdown("hi"), rng: sample_range()) as dict[string, Any]
+    with_range := Hover(
+        contents: markdown("hi"),
+        rng: sample_range(),
+    ) as dict[string, Any]
     testing.assert_true("range" in with_range, "a set rng is serialized under 'range'")
     testing.assert_false("rng" in with_range, "the Gust field name is not on the wire")
 end
@@ -137,7 +143,10 @@ def publish_diagnostics_omits_absent_version(t: testing.T) -> none
     testing.assert_false("has_version" in bare, "there is no internal flag on the wire")
 
     v7: i32 = 7
-    versioned := PublishDiagnosticsParams(uri: "file:///a", version: v7) as dict[string, Any]
+    versioned := PublishDiagnosticsParams(
+        uri: "file:///a",
+        version: v7,
+    ) as dict[string, Any]
     testing.assert_true("version" in versioned, "a set version is kept")
 end
 
@@ -174,7 +183,11 @@ def response_error_omits_none_data(t: testing.T) -> none
     testing.assert_true("code" in err, "code is present")
     testing.assert_false("data" in err, "a none data is omitted")
 
-    err_data := ResponseError(code: -32600, message: "bad", data: {"x": 1}) as dict[string, Any]
+    err_data := ResponseError(
+        code: -32600,
+        message: "bad",
+        data: {"x": 1},
+    ) as dict[string, Any]
     testing.assert_true("data" in err_data, "a set data is kept")
 end
 
