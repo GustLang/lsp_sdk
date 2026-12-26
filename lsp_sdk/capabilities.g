@@ -117,8 +117,8 @@ struct InitializeParams
     root_uri: string = ""
     client_name: string = ""
     client_version: string = ""
-    capabilities: Any
-    initialization_options: Any
+    capabilities: Any = none
+    initialization_options: Any = none
 
 end
 

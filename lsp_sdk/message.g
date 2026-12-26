@@ -55,15 +55,15 @@ struct RequestMessage
     answered with a `ResponseMessage` carrying the same `id`.
 
     Fields:
-        jsonrpc: Always "2.0".
         id: The request id — an integer or string.
         method: The method to be invoked.
+        jsonrpc: Always "2.0".
         params: The method's params (a JSON object/array), or `none`.
     """
 
-    jsonrpc: string = "2.0"
     id: Any
     method: string
+    jsonrpc: string = "2.0"
     params: Any = none  # gust:tag json:"params, omit_empty"
 
 end
@@ -73,13 +73,13 @@ struct NotificationMessage
     """A notification — a fire-and-forget event that must not be answered.
 
     Fields:
-        jsonrpc: Always "2.0".
         method: The method to be invoked.
+        jsonrpc: Always "2.0".
         params: The notification's params (a JSON object/array), or `none`.
     """
 
-    jsonrpc: string = "2.0"
     method: string
+    jsonrpc: string = "2.0"
     params: Any = none  # gust:tag json:"params, omit_empty"
 
 end
@@ -107,17 +107,17 @@ struct ResponseMessage
     that produces no value.
 
     Fields:
-        jsonrpc: Always "2.0".
         id: The id of the request being answered (or `none` for a parse error
             where the id could not be determined).
         result: The success result. Ignored when `resp_error` is set.
+        jsonrpc: Always "2.0".
         resp_error: The error, or none on success. Serialized under the JSON
             key "error" (`error` is a reserved word in Gust).
     """
 
-    jsonrpc: string = "2.0"
     id: Any
     result: Any
+    jsonrpc: string = "2.0"
     resp_error: ResponseError | none = none
 
 end
